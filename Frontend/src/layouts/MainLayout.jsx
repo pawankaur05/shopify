@@ -13,7 +13,7 @@ const MainLayout = () => {
 
       {/* Customer pages appear here */}
       <main className="flex-1">
-        <Outlet />               //any component
+        <Outlet />               
       </main>
 
       {/* Customer Footer */}
