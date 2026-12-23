@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/Api";
+import { getBackendAssetUrl } from "../../services/BackendUrl";
 
 export default function ManageProducts() {
   const navigate = useNavigate();
@@ -17,11 +18,7 @@ export default function ManageProducts() {
       return "/placeholder.png";
     }
 
-    if (image.startsWith("http")) {
-      return image;
-    }
-
-    return `http://localhost:5000${image}`;
+    return getBackendAssetUrl(image);
   };
 
   const fetchProducts = async () => {

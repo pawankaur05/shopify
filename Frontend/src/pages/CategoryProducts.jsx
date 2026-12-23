@@ -5,6 +5,7 @@ import {
   getProductsByCategory,
   getAllCategories,
 } from "../services/ProductService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 export default function CategoryProducts() {
   const { category } = useParams();
@@ -110,11 +111,7 @@ export default function CategoryProducts() {
 
                 {product.image ? (
                   <img
-                    src={
-                      product.image.startsWith("http")
-                        ? product.image
-                        : `http://localhost:5000${product.image}`
-                    }
+                    src={getBackendAssetUrl(product.image)}
                     alt={product.name}
                     className="h-full w-full object-contain p-4"
                   />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/Api";
+import { getBackendAssetUrl } from "../../services/BackendUrl";
 
 const clothingSizes = ["XS", "S", "M", "L", "XL", "XXL"];
 const numericSizes = [
@@ -525,9 +526,7 @@ const EditProduct = () => {
                     <img
                       src={
                         preview ||
-                        (product.image?.startsWith("http")
-                          ? product.image
-                          : `http://localhost:5000${product.image}`)
+                        getBackendAssetUrl(product.image)
                       }
                       alt="Product Preview"
                       className="h-64 w-full rounded-xl object-contain"

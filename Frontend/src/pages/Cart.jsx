@@ -7,6 +7,7 @@ import {
   updateCartItem,
   removeFromCart,
 } from "../services/CartService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 export default function Cart() {
   const [cartItems, setCartItems] = useState([]);
@@ -18,11 +19,7 @@ export default function Cart() {
   const getImageUrl = (image) => {
     if (!image) return "";
 
-    if (image.startsWith("http")) {
-      return image;
-    }
-
-    return `http://localhost:5000${image}`;
+    return getBackendAssetUrl(image);
   };
 
   // Format price

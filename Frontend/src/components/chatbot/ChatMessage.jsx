@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import { getBackendAssetUrl } from "../../services/BackendUrl";
 
 const getImageUrl = (image) => {
   if (!image) return "/placeholder.png";
@@ -8,7 +9,7 @@ const getImageUrl = (image) => {
     return image;
   }
 
-  return `http://localhost:5000${image}`;
+  return getBackendAssetUrl(image);
 };
 
 const formatPrice = (price) => {

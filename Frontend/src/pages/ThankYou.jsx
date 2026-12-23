@@ -9,6 +9,7 @@ import {
   CreditCard,
   Truck,
 } from "lucide-react";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 // ================= PRICE FORMAT =================
 
@@ -39,9 +40,7 @@ const getImageUrl = (product) => {
 
   if (!image) return "";
 
-  if (image.startsWith("http")) return image;
-
-  return `http://localhost:5000${image}`;
+  return getBackendAssetUrl(image);
 };
 
 // ================= THANK YOU PAGE =================

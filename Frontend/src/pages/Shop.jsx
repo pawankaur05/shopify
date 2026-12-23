@@ -7,15 +7,14 @@ import {
   getAllCategories,
   searchProducts,
 } from "../services/ProductService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 const getImageUrl = (product) => {
   const image = product?.image || product?.images?.[0];
 
   if (!image) return "";
 
-  if (image.startsWith("http")) return image;
-
-  return `http://localhost:5000${image}`;          //for displaying the image
+  return getBackendAssetUrl(image);
 };
 
 const formatPrice = (price) => {

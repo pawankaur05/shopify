@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../services/Api";
+import { getBackendAssetUrl } from "../../services/BackendUrl";
 
 export default function ManageInventory() {
   const [products, setProducts] = useState([]);
@@ -133,7 +134,7 @@ export default function ManageInventory() {
 
     if (image.startsWith("http")) return image;
 
-    return `http://localhost:5000${image}`;
+    return getBackendAssetUrl(image);
   };
 
   return (

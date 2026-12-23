@@ -1,5 +1,19 @@
 # React + Vite
 
+## Backend API configuration
+
+Set `VITE_API_BASE_URL` to the backend origin (without `/api`) in your local
+`Frontend/.env` and in Vercel's project environment variables. For example:
+
+```env
+VITE_API_BASE_URL=https://your-backend.example.com
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
+```
+
+The frontend appends `/api` for API requests and uses the same backend origin
+for uploaded images. Vite reads these values at build time, so redeploy after
+changing the Vercel environment variable. See `.env.example` for local setup.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

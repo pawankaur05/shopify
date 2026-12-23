@@ -25,12 +25,11 @@ import {
 import { useAuth } from "../context/AuthContext";
 import api from "../services/Api";
 import { addToCart as addProductToCart } from "../services/CartService";
+import { BACKEND_URL } from "../services/BackendUrl";
 
 const formatPrice = (price) => {
   return `₹${Number(price || 0).toLocaleString("en-IN")}`;
 };
-
-const BACKEND_URL = "http://localhost:5000";
 
 const FALLBACK_IMAGE =
   "data:image/svg+xml;charset=UTF-8," +

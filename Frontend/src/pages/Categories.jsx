@@ -3,15 +3,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getAllCategories } from "../services/ProductService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 const getImageUrl = (category) => {
   const image = category?.image;
 
   if (!image) return "";
 
-  if (image.startsWith("http")) return image;
-
-  return `http://localhost:5000${image}`;
+  return getBackendAssetUrl(image);
 };
 
 export default function Categories() {

@@ -5,6 +5,7 @@ import {
   getAllProducts,
   searchProducts,
 } from "../services/ProductService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 // ================= HERO SLIDER IMAGES =================
 
@@ -40,11 +41,7 @@ const heroImages = [
 const getImageUrl = (image) => {
   if (!image || typeof image !== "string") return "";
 
-  if (image.startsWith("http")) {
-    return image;
-  }
-
-  return `http://localhost:5000${image}`;
+  return getBackendAssetUrl(image);
 };
 
 // ================= PRICE FORMAT =================

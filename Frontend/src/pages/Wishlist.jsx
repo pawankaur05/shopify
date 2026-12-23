@@ -4,15 +4,14 @@ import { Link } from "react-router-dom";
 
 import api from "../services/Api";
 import { addToCart as addProductToCart } from "../services/CartService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 const getImageUrl = (product) => {
   const image = product?.image || product?.images?.[0];
 
   if (!image) return "";
 
-  if (image.startsWith("http")) return image;
-
-  return `http://localhost:5000${image}`;
+  return getBackendAssetUrl(image);
 };
 
 const formatPrice = (price) => {

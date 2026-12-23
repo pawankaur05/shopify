@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../services/Api";
+import { getBackendAssetUrl } from "../../services/BackendUrl";
 
 export default function ManageReviews() {
   const [reviews, setReviews] = useState([]);
@@ -135,7 +136,7 @@ export default function ManageReviews() {
       return image;
     }
 
-    return `http://localhost:5000${image}`;
+    return getBackendAssetUrl(image);
   };
 
   return (

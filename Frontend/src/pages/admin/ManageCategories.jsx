@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../services/Api";
+import { getBackendAssetUrl } from "../../services/BackendUrl";
 
 export default function ManageCategories() {
   const [categories, setCategories] = useState([]);
@@ -133,7 +134,7 @@ export default function ManageCategories() {
       return image;
     }
 
-    return `http://localhost:5000${image}`;
+    return getBackendAssetUrl(image);
   };
 
   const inputClass =

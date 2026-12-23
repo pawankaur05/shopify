@@ -9,13 +9,12 @@ import {
 } from "../services/ProductService";
 
 import { addToCart as addProductToCart } from "../services/CartService";
+import { getBackendAssetUrl } from "../services/BackendUrl";
 
 const getImageUrl = (image) => {
   if (!image || typeof image !== "string") return "";
 
-  if (image.startsWith("http")) return image;
-
-  return `http://localhost:5000${image.startsWith("/") ? "" : "/"}${image}`;
+  return getBackendAssetUrl(image);
 };
 
 const formatPrice = (price) => {
