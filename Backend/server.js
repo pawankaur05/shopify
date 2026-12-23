@@ -48,7 +48,7 @@ const __dirname = path.dirname(__filename);   //excludes the filename and return
 // CORS configuration
 app.use(
   cors({
-    origin: "http://localhost:5174",
+    origin: ["http://localhost:5174","https://frontend-five-liart-86.vercel.app/"],
     credentials: true,
   })
 );
