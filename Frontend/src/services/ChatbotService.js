@@ -1,4 +1,4 @@
-import API from "./api";
+import API from "./Api";
 
 export const sendChatbotMessage = async (message, history = []) => {
   const response = await API.post("/chatbot", {
