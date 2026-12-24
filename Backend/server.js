@@ -40,6 +40,7 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 dns.setDefaultResultOrder("ipv4first");  //PUTS IPV4 FIRST IN THE ORDER IF IPV6FAILS. //connects to server
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Get current directory
 const __filename = fileURLToPath(import.meta.url);   //contains the complete path
@@ -48,7 +49,7 @@ const __dirname = path.dirname(__filename);   //excludes the filename and return
 // CORS configuration
 app.use(
   cors({
-    origin: ["http://localhost:5174","https://frontend-five-liart-86.vercel.app/"],
+    origin: ["http://localhost:5174","https://frontend-five-liart-86.vercel.app/"],  
     credentials: true,
   })
 );
