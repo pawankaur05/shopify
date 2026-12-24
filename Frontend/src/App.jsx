@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 
 // Context
 import { useAuth } from "./context/AuthContext";
@@ -47,9 +47,16 @@ import OrderDetails from "./pages/admin/OrderDetails";
 // Customer Route Protection
 function RequireAuth() {
   const { user } = useAuth();
+  const location = useLocation();
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location }}
+        replace
+      />
+    );
   }
 
   return <Outlet />;
@@ -74,7 +81,7 @@ function App() {
 
       <Route element={<MainLayout />}>
 
-        {/* PUBLIC CUSTOMER PAGES */}
+        {/* PUBLIC PAGES */}
 
         <Route path="/" element={<Home />} />
 
@@ -96,9 +103,11 @@ function App() {
           element={<CategoryProducts />}
         />
 
+        {/* PUBLIC CART */}
+
         <Route path="/cart" element={<Cart />} />
 
-        {/* GUEST ROUTES */}
+        {/* LOGIN AND REGISTER */}
 
         <Route
           path="/login"
@@ -122,7 +131,7 @@ function App() {
 
         <Route path="/admin/login" element={<AdminLogin />} />
 
-        {/* CUSTOMER PAGES REQUIRING LOGIN */}
+        {/* PROTECTED CUSTOMER PAGES */}
 
         <Route element={<RequireAuth />}>
 
@@ -148,21 +157,15 @@ function App() {
 
       </Route>
 
-      {/* ADMIN DASHBOARD - ADMIN ACCESS REQUIRED */}
+      {/* ADMIN DASHBOARD */}
 
       <Route element={<AdminRoute />}>
 
         <Route path="/admin" element={<AdminLayout />}>
 
-          {/* Default Admin Page */}
-
           <Route index element={<AdminDashboard />} />
 
-          {/* Admin Dashboard */}
-
           <Route path="dashboard" element={<AdminDashboard />} />
-
-          {/* Product Management */}
 
           <Route path="products" element={<ManageProducts />} />
 
@@ -170,17 +173,11 @@ function App() {
 
           <Route path="products/edit/:id" element={<EditProduct />} />
 
-          {/* Category Management */}
-
           <Route path="categories" element={<ManageCategories />} />
-
-          {/* Order Management */}
 
           <Route path="orders" element={<ManageOrders />} />
 
           <Route path="orders/:id" element={<OrderDetails />} />
-
-          {/* Other Admin Management */}
 
           <Route path="coupons" element={<ManageCoupons />} />
 
