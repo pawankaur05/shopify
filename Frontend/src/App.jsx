@@ -44,7 +44,7 @@ import AddProduct from "./pages/admin/AddProduct";
 import EditProduct from "./pages/admin/EditProduct";
 import OrderDetails from "./pages/admin/OrderDetails";
 
-// Require Login
+// Customer Route Protection
 function RequireAuth() {
   const { user } = useAuth();
 
@@ -55,7 +55,7 @@ function RequireAuth() {
   return <Outlet />;
 }
 
-// Guest Route
+// Guest Routes
 function GuestRoute({ children }) {
   const { user } = useAuth();
 
@@ -69,10 +69,35 @@ function GuestRoute({ children }) {
 function App() {
   return (
     <Routes>
+
       {/* MAIN WEBSITE LAYOUT */}
 
       <Route element={<MainLayout />}>
-        
+
+        {/* PUBLIC CUSTOMER PAGES */}
+
+        <Route path="/" element={<Home />} />
+
+        <Route path="/shop" element={<Shop />} />
+
+        <Route path="/about" element={<About />} />
+
+        <Route path="/contact" element={<Contact />} />
+
+        <Route path="/categories" element={<Categories />} />
+
+        <Route
+          path="/products/:id"
+          element={<ProductDetails />}
+        />
+
+        <Route
+          path="/category/:category"
+          element={<CategoryProducts />}
+        />
+
+        <Route path="/cart" element={<Cart />} />
+
         {/* GUEST ROUTES */}
 
         <Route
@@ -97,68 +122,65 @@ function App() {
 
         <Route path="/admin/login" element={<AdminLogin />} />
 
-        {/* ALL CUSTOMER PAGES REQUIRE LOGIN */}
+        {/* CUSTOMER PAGES REQUIRING LOGIN */}
 
         <Route element={<RequireAuth />}>
-          
-          <Route path="/" element={<Home />} />
-
-          <Route path="/shop" element={<Shop />} />
-
-          <Route path="/about" element={<About />} />
-
-          <Route path="/contact" element={<Contact />} />
-
-          <Route path="/categories" element={<Categories />} />
-
-          <Route path="/products/:id" element={<ProductDetails />} />
-
-          <Route
-            path="/category/:category"
-            element={<CategoryProducts />}
-          />
 
           <Route path="/wishlist" element={<Wishlist />} />
 
-          <Route path="/cart" element={<Cart />} />
-
           <Route path="/account" element={<Account />} />
-
-          <Route path="/payment" element={<Payment />} />
 
           <Route path="/orders" element={<Orders />} />
 
           <Route path="/checkout" element={<Checkout />} />
 
+          <Route path="/payment" element={<Payment />} />
+
           <Route path="/order-success" element={<OrderSuccess />} />
 
           <Route path="/thank-you" element={<ThankYou />} />
 
-          {/* UNKNOWN ROUTES ALSO REQUIRE LOGIN */}
-
-          <Route path="*" element={<NotFound />} />
-
         </Route>
+
+        {/* NOT FOUND */}
+
+        <Route path="*" element={<NotFound />} />
+
       </Route>
 
       {/* ADMIN DASHBOARD - ADMIN ACCESS REQUIRED */}
 
       <Route element={<AdminRoute />}>
 
-
-
-
         <Route path="/admin" element={<AdminLayout />}>
 
+          {/* Default Admin Page */}
 
-          
-          <Route index element={<AdminDashboard />} />    //default child page that will render automatically
+          <Route index element={<AdminDashboard />} />
 
-          <Route path="dashboard" element={<AdminDashboard />} />      //both support the same destination
+          {/* Admin Dashboard */}
+
+          <Route path="dashboard" element={<AdminDashboard />} />
+
+          {/* Product Management */}
 
           <Route path="products" element={<ManageProducts />} />
 
           <Route path="products/add" element={<AddProduct />} />
+
+          <Route path="products/edit/:id" element={<EditProduct />} />
+
+          {/* Category Management */}
+
+          <Route path="categories" element={<ManageCategories />} />
+
+          {/* Order Management */}
+
+          <Route path="orders" element={<ManageOrders />} />
+
+          <Route path="orders/:id" element={<OrderDetails />} />
+
+          {/* Other Admin Management */}
 
           <Route path="coupons" element={<ManageCoupons />} />
 
@@ -166,18 +188,12 @@ function App() {
 
           <Route path="reviews" element={<ManageReviews />} />
 
-          <Route path="products/edit/:id" element={<EditProduct />} />
-
-          <Route path="categories" element={<ManageCategories />} />
-
-          <Route path="orders" element={<ManageOrders />} />
-
-          <Route path="orders/:id" element={<OrderDetails />} />
-
           <Route path="users" element={<ManageUsers />} />
 
         </Route>
+
       </Route>
+
     </Routes>
   );
 }
