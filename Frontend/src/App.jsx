@@ -103,9 +103,7 @@ function App() {
           element={<CategoryProducts />}
         />
 
-        {/* PUBLIC CART */}
-
-        <Route path="/cart" element={<Cart />} />
+     
 
         {/* LOGIN AND REGISTER */}
 
@@ -134,6 +132,8 @@ function App() {
         {/* PROTECTED CUSTOMER PAGES */}
 
         <Route element={<RequireAuth />}>
+
+          <Route path="/cart" element={<Cart />} />
 
           <Route path="/wishlist" element={<Wishlist />} />
 
