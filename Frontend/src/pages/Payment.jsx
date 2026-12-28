@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/Api";
 
 export default function Payment() {
   const location = useLocation();
   const navigate = useNavigate();
+  useEffect(() => {
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: "instant",
+  });
+}, []);
 
   const { addressId, couponCode = "" } = location.state || {};
 
