@@ -325,6 +325,68 @@ export const updateOrderStatus = async (req, res) => {
   }
 };
 
+// Mark COD Payment as Paid (Admin)
+export const markCODPaymentAsPaid = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    // Only COD orders can be manually marked as paid
+    if (order.paymentMethod !== "COD") {
+      return res.status(400).json({
+        success: false,
+        message: "Only COD payments can be manually updated.",
+      });
+    }
+
+    // Prevent duplicate payment updates
+    if (order.paymentStatus === "Paid") {
+      return res.status(400).json({
+        success: false,
+        message: "This order is already marked as paid.",
+      });
+    }
+
+    if (order.paymentStatus !== "Pending") {
+      return res.status(400).json({
+        success: false,
+        message: "This payment cannot be marked as paid.",
+      });
+    }
+
+    // Payment should only be confirmed after delivery
+    if (order.orderStatus !== "Delivered") {
+      return res.status(400).json({
+        success: false,
+        message: "COD payment can only be marked as paid after delivery.",
+      });
+    }
+
+    order.paymentStatus = "Paid";
+
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      message: "COD payment marked as paid successfully.",
+      order,
+    });
+  } catch (error) {
+    console.error("Mark COD Payment Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update payment status.",
+    });
+  }
+};
+
 // Get Single Order
 export const getOrderById = async (req, res) => {
   try {
