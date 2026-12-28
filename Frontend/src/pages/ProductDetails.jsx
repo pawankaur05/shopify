@@ -27,6 +27,13 @@ const formatPrice = (price) => {
 
 export default function ProductDetails() {
   const { id } = useParams();
+   useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [id]);
 
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
