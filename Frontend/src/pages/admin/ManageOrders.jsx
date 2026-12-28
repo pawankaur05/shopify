@@ -8,18 +8,15 @@ export default function ManageOrders() {
   const [success, setSuccess] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
 
-  // Fetch all orders
   const fetchOrders = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await api.get("/orders/admin/all");
-
       setOrders(response.data.orders || []);
     } catch (error) {
       console.error("Fetch orders error:", error);
-
       setError(
         error.response?.data?.message ||
           "Failed to fetch orders."
@@ -42,9 +39,7 @@ export default function ManageOrders() {
 
       const response = await api.patch(
         `/orders/admin/${id}/status`,
-        {
-          orderStatus: newStatus,
-        }
+        { orderStatus: newStatus }
       );
 
       setOrders((prev) =>
@@ -61,7 +56,6 @@ export default function ManageOrders() {
       setSuccess("Order status updated successfully.");
     } catch (error) {
       console.error("Update status error:", error);
-
       setError(
         error.response?.data?.message ||
           "Unable to update order status."
@@ -71,8 +65,16 @@ export default function ManageOrders() {
     }
   };
 
-  // Mark COD payment as paid
-  const handlePaymentStatusChange = async (id) => {
+  // Update COD payment status
+  const handlePaymentStatusChange = async (id, newStatus) => {
+    if (newStatus !== "Paid") return;
+
+    const confirmed = window.confirm(
+      "Have you confirmed that the customer has paid the delivery partner? Mark this COD payment as Paid?"
+    );
+
+    if (!confirmed) return;
+
     try {
       setUpdatingId(id);
       setError("");
@@ -93,10 +95,9 @@ export default function ManageOrders() {
         )
       );
 
-      setSuccess("COD payment marked as paid successfully.");
+      setSuccess("COD payment marked as Paid successfully.");
     } catch (error) {
       console.error("Update payment error:", error);
-
       setError(
         error.response?.data?.message ||
           "Unable to update payment status."
@@ -106,54 +107,43 @@ export default function ManageOrders() {
     }
   };
 
-  // Order status badge colors
+  // Order status colors
   const getStatusClass = (status) => {
     switch (status) {
       case "Placed":
         return "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-400";
-
       case "Processing":
         return "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/50 dark:bg-orange-950/30 dark:text-orange-400";
-
       case "Shipped":
         return "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/50 dark:bg-violet-950/30 dark:text-violet-400";
-
       case "Delivered":
         return "border-green-200 bg-green-50 text-green-700 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-400";
-
       case "Cancelled":
         return "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400";
-
       default:
         return "border-gray-200 bg-gray-50 text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-300";
     }
   };
 
-  // Payment status badge colors
+  // Payment status colors
   const getPaymentStatusClass = (status) => {
     switch (status) {
       case "Paid":
         return "border-green-200 bg-green-50 text-green-700 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-400";
-
       case "Pending":
         return "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/50 dark:bg-orange-950/30 dark:text-orange-400";
-
       case "Failed":
         return "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400";
-
       case "Refunded":
         return "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/50 dark:bg-violet-950/30 dark:text-violet-400";
-
       default:
         return "border-gray-200 bg-gray-50 text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-300";
     }
   };
 
-  // Count orders by status
   const getStatusCount = (status) =>
     orders.filter((order) => order.orderStatus === status).length;
 
-  // Calculate total order value excluding cancelled orders
   const totalRevenue = orders
     .filter((order) => order.orderStatus !== "Cancelled")
     .reduce(
@@ -161,12 +151,10 @@ export default function ManageOrders() {
       0
     );
 
-  // Count paid orders
   const paidOrders = orders.filter(
     (order) => order.paymentStatus === "Paid"
   ).length;
 
-  // Count pending payments
   const pendingPayments = orders.filter(
     (order) => order.paymentStatus === "Pending"
   ).length;
@@ -205,7 +193,6 @@ export default function ManageOrders() {
         {error && (
           <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
             <span>{error}</span>
-
             <button
               type="button"
               onClick={() => setError("")}
@@ -219,7 +206,6 @@ export default function ManageOrders() {
         {success && (
           <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-700 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-300">
             <span>✓ {success}</span>
-
             <button
               type="button"
               onClick={() => setSuccess("")}
@@ -233,85 +219,69 @@ export default function ManageOrders() {
         {/* Statistics */}
         <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-          {/* Total Orders */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 Total Orders
               </p>
-
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-xl dark:bg-violet-950/40">
                 🛍️
               </span>
             </div>
-
             <h3 className="mt-4 text-3xl font-bold text-gray-800 dark:text-white">
               {orders.length}
             </h3>
-
             <p className="mt-2 text-xs text-gray-400">
               All customer orders
             </p>
           </div>
 
-          {/* Processing Orders */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 Processing
               </p>
-
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-xl dark:bg-orange-950/40">
                 ⏳
               </span>
             </div>
-
             <h3 className="mt-4 text-3xl font-bold text-orange-500">
               {getStatusCount("Processing")}
             </h3>
-
             <p className="mt-2 text-xs text-gray-400">
               Orders being prepared
             </p>
           </div>
 
-          {/* Delivered Orders */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 Delivered
               </p>
-
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-xl dark:bg-green-950/40">
                 ✓
               </span>
             </div>
-
             <h3 className="mt-4 text-3xl font-bold text-green-600">
               {getStatusCount("Delivered")}
             </h3>
-
             <p className="mt-2 text-xs text-gray-400">
               Successfully completed
             </p>
           </div>
 
-          {/* Order Value */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 Order Value
               </p>
-
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-xl dark:bg-blue-950/40">
                 ₹
               </span>
             </div>
-
             <h3 className="mt-4 text-2xl font-bold text-gray-800 dark:text-white">
               ₹{totalRevenue.toLocaleString("en-IN")}
             </h3>
-
             <p className="mt-2 text-xs text-gray-400">
               Excluding cancelled orders
             </p>
@@ -325,11 +295,9 @@ export default function ManageOrders() {
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Paid Orders
             </p>
-
             <h3 className="mt-3 text-3xl font-bold text-green-600">
               {paidOrders}
             </h3>
-
             <p className="mt-2 text-xs text-gray-400">
               Payments successfully received
             </p>
@@ -339,11 +307,9 @@ export default function ManageOrders() {
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Pending Payments
             </p>
-
             <h3 className="mt-3 text-3xl font-bold text-orange-500">
               {pendingPayments}
             </h3>
-
             <p className="mt-2 text-xs text-gray-400">
               Payments awaiting confirmation
             </p>
@@ -358,9 +324,8 @@ export default function ManageOrders() {
               <h2 className="text-xl font-bold text-gray-800 dark:text-white">
                 All Customer Orders
               </h2>
-
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Review orders, update delivery progress, and manage payments.
+                Review orders and manage delivery and payment status.
               </p>
             </div>
 
@@ -372,7 +337,6 @@ export default function ManageOrders() {
           {loading ? (
             <div className="flex min-h-[300px] flex-col items-center justify-center">
               <div className="mb-4 h-9 w-9 animate-spin rounded-full border-4 border-violet-200 border-t-violet-600" />
-
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 Loading orders...
               </p>
@@ -384,18 +348,16 @@ export default function ManageOrders() {
           ) : orders.length === 0 ? (
             <div className="flex min-h-[250px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#e8e2d9] bg-[#faf8f4] p-8 text-center dark:border-slate-700 dark:bg-slate-950/40">
               <div className="mb-4 text-5xl">🛍️</div>
-
               <h3 className="text-lg font-bold text-gray-700 dark:text-gray-200">
                 No Orders Found
               </h3>
-
               <p className="mt-2 text-sm text-gray-400">
                 Customer orders will appear here when they place an order.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-[#eee9e1] dark:border-slate-700">
-              <table className="w-full min-w-[1250px] text-left">
+              <table className="w-full min-w-[1150px] text-left">
 
                 <thead className="bg-[#f7f4ef] dark:bg-slate-800/80">
                   <tr>
@@ -406,7 +368,6 @@ export default function ManageOrders() {
                       "Total Amount",
                       "Payment Method",
                       "Payment Status",
-                      "Order Status",
                       "Update Status",
                     ].map((heading) => (
                       <th
@@ -430,7 +391,6 @@ export default function ManageOrders() {
                         <p className="font-bold text-gray-800 dark:text-white">
                           #{order._id.slice(-8).toUpperCase()}
                         </p>
-
                         <p className="mt-1 text-xs text-gray-400">
                           {order._id}
                         </p>
@@ -441,7 +401,6 @@ export default function ManageOrders() {
                         <p className="whitespace-nowrap text-sm font-semibold text-gray-700 dark:text-gray-200">
                           {order.user?.name || "Unknown"}
                         </p>
-
                         <p className="mt-1 text-xs text-gray-400">
                           {order.user?.email || "No email"}
                         </p>
@@ -454,7 +413,7 @@ export default function ManageOrders() {
                           : "—"}
                       </td>
 
-                      {/* Total Amount */}
+                      {/* Total */}
                       <td className="whitespace-nowrap px-5 py-5 text-sm font-bold text-gray-800 dark:text-white">
                         ₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}
                       </td>
@@ -468,50 +427,32 @@ export default function ManageOrders() {
 
                       {/* Payment Status */}
                       <td className="px-5 py-5">
-                        <div className="flex min-w-[150px] flex-col items-start gap-2">
+                        {order.paymentMethod === "COD" &&
+                        order.paymentStatus === "Pending" ? (
+                          <select
+                            value={order.paymentStatus}
+                            disabled={updatingId === order._id}
+                            onChange={(e) =>
+                              handlePaymentStatusChange(
+                                order._id,
+                                e.target.value
+                              )
+                            }
+                            className="min-w-[125px] rounded-xl border border-[#e5ded3] bg-white px-3 py-2.5 text-sm font-semibold text-orange-600 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-orange-400 dark:focus:ring-violet-900/30"
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                          </select>
+                        ) : (
                           <span
                             className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${getPaymentStatusClass(order.paymentStatus || "Pending")}`}
                           >
                             {order.paymentStatus || "Pending"}
                           </span>
-
-                          {order.paymentMethod === "COD" &&
-                            order.paymentStatus === "Pending" &&
-                            order.orderStatus === "Delivered" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handlePaymentStatusChange(order._id)
-                                }
-                                disabled={updatingId === order._id}
-                                className="whitespace-nowrap rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-                              >
-                                {updatingId === order._id
-                                  ? "Updating..."
-                                  : "Mark as Paid"}
-                              </button>
-                            )}
-
-                          {order.paymentMethod === "COD" &&
-                            order.paymentStatus === "Pending" &&
-                            order.orderStatus !== "Delivered" && (
-                              <span className="text-xs text-gray-400">
-                                Awaiting delivery
-                              </span>
-                            )}
-                        </div>
+                        )}
                       </td>
 
-                      {/* Order Status */}
-                      <td className="px-5 py-5">
-                        <span
-                          className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${getStatusClass(order.orderStatus)}`}
-                        >
-                          {order.orderStatus}
-                        </span>
-                      </td>
-
-                      {/* Update Status */}
+                      {/* Update Order Status */}
                       <td className="px-5 py-5">
                         <div className="flex items-center gap-2">
                           <select
@@ -523,7 +464,7 @@ export default function ManageOrders() {
                                 e.target.value
                               )
                             }
-                            className="min-w-[140px] rounded-xl border border-[#e5ded3] bg-white px-3 py-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200 dark:focus:ring-violet-900/30"
+                            className={`min-w-[140px] rounded-xl border px-3 py-2.5 text-sm font-medium outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:focus:ring-violet-900/30 ${getStatusClass(order.orderStatus)}`}
                           >
                             <option value="Placed">Placed</option>
                             <option value="Processing">Processing</option>
@@ -542,17 +483,13 @@ export default function ManageOrders() {
                     </tr>
                   ))}
                 </tbody>
-
               </table>
             </div>
           )}
 
           {!loading && !error && orders.length > 0 && (
             <div className="mt-5 flex flex-wrap justify-between gap-3 text-xs text-gray-400">
-              <p>
-                Showing {orders.length} orders
-              </p>
-
+              <p>Showing {orders.length} orders</p>
               <p>
                 {getStatusCount("Placed")} Placed ·{" "}
                 {getStatusCount("Shipped")} Shipped ·{" "}
@@ -561,7 +498,6 @@ export default function ManageOrders() {
             </div>
           )}
         </section>
-
       </div>
     </main>
   );
