@@ -206,7 +206,7 @@ export default function Home() {
 
       {/* ================= HERO IMAGE SLIDER ================= */}
 
-      <section className="relative mt-8 px-3 pt-8 pb-10 sm:mt-10 sm:px-5 sm:pt-10 lg:mt-12 lg:px-7 lg:pt-12">
+      <section className="relative mt-2 px-3 pt-2 pb-10 sm:mt-3 sm:px-5 sm:pt-3 lg:mt-4 lg:px-7 lg:pt-4">
 
         {/* Same soft shadow treatment as the About page */}
 
