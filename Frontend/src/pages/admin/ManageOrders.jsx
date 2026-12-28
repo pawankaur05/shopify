@@ -8,6 +8,7 @@ export default function ManageOrders() {
   const [success, setSuccess] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
 
+  // Fetch all orders
   const fetchOrders = async () => {
     try {
       setLoading(true);
@@ -19,7 +20,10 @@ export default function ManageOrders() {
     } catch (error) {
       console.error("Fetch orders error:", error);
 
-      setError(error.response?.data?.message || "Failed to fetch orders.");
+      setError(
+        error.response?.data?.message ||
+          "Failed to fetch orders."
+      );
     } finally {
       setLoading(false);
     }
@@ -29,15 +33,19 @@ export default function ManageOrders() {
     fetchOrders();
   }, []);
 
+  // Update order delivery status
   const handleStatusChange = async (id, newStatus) => {
     try {
       setUpdatingId(id);
       setError("");
       setSuccess("");
 
-      const response = await api.patch(`/orders/admin/${id}/status`, {
-        orderStatus: newStatus,
-      });
+      const response = await api.patch(
+        `/orders/admin/${id}/status`,
+        {
+          orderStatus: newStatus,
+        }
+      );
 
       setOrders((prev) =>
         prev.map((order) =>
@@ -46,8 +54,8 @@ export default function ManageOrders() {
                 ...order,
                 orderStatus: response.data.order.orderStatus,
               }
-            : order,
-        ),
+            : order
+        )
       );
 
       setSuccess("Order status updated successfully.");
@@ -55,20 +63,24 @@ export default function ManageOrders() {
       console.error("Update status error:", error);
 
       setError(
-        error.response?.data?.message || "Unable to update order status.",
+        error.response?.data?.message ||
+          "Unable to update order status."
       );
     } finally {
       setUpdatingId(null);
     }
   };
 
+  // Mark COD payment as paid
   const handlePaymentStatusChange = async (id) => {
     try {
       setUpdatingId(id);
       setError("");
       setSuccess("");
 
-      const response = await api.patch(`/orders/admin/${id}/payment`);
+      const response = await api.patch(
+        `/orders/admin/${id}/payment`
+      );
 
       setOrders((prev) =>
         prev.map((order) =>
@@ -77,8 +89,8 @@ export default function ManageOrders() {
                 ...order,
                 paymentStatus: response.data.order.paymentStatus,
               }
-            : order,
-        ),
+            : order
+        )
       );
 
       setSuccess("COD payment marked as paid successfully.");
@@ -86,13 +98,38 @@ export default function ManageOrders() {
       console.error("Update payment error:", error);
 
       setError(
-        error.response?.data?.message || "Unable to update payment status.",
+        error.response?.data?.message ||
+          "Unable to update payment status."
       );
     } finally {
       setUpdatingId(null);
     }
   };
 
+  // Order status badge colors
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Placed":
+        return "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-400";
+
+      case "Processing":
+        return "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/50 dark:bg-orange-950/30 dark:text-orange-400";
+
+      case "Shipped":
+        return "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/50 dark:bg-violet-950/30 dark:text-violet-400";
+
+      case "Delivered":
+        return "border-green-200 bg-green-50 text-green-700 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-400";
+
+      case "Cancelled":
+        return "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400";
+
+      default:
+        return "border-gray-200 bg-gray-50 text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-300";
+    }
+  };
+
+  // Payment status badge colors
   const getPaymentStatusClass = (status) => {
     switch (status) {
       case "Paid":
@@ -112,16 +149,32 @@ export default function ManageOrders() {
     }
   };
 
+  // Count orders by status
   const getStatusCount = (status) =>
     orders.filter((order) => order.orderStatus === status).length;
 
+  // Calculate total order value excluding cancelled orders
   const totalRevenue = orders
     .filter((order) => order.orderStatus !== "Cancelled")
-    .reduce((total, order) => total + Number(order.totalAmount || 0), 0);
+    .reduce(
+      (total, order) => total + Number(order.totalAmount || 0),
+      0
+    );
+
+  // Count paid orders
+  const paidOrders = orders.filter(
+    (order) => order.paymentStatus === "Paid"
+  ).length;
+
+  // Count pending payments
+  const pendingPayments = orders.filter(
+    (order) => order.paymentStatus === "Pending"
+  ).length;
 
   return (
     <main className="min-h-screen w-full bg-[#f6f3ee] px-4 py-8 sm:px-7 lg:px-10 xl:px-14 dark:bg-[#101522]">
       <div className="mx-auto w-full max-w-[1800px]">
+
         {/* Header */}
         <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
@@ -134,8 +187,7 @@ export default function ManageOrders() {
             </h1>
 
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-              Track customer orders, monitor deliveries, and manage order
-              status.
+              Track customer orders, monitor deliveries, and manage payments.
             </p>
           </div>
 
@@ -180,6 +232,8 @@ export default function ManageOrders() {
 
         {/* Statistics */}
         <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+
+          {/* Total Orders */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -195,9 +249,12 @@ export default function ManageOrders() {
               {orders.length}
             </h3>
 
-            <p className="mt-2 text-xs text-gray-400">All customer orders</p>
+            <p className="mt-2 text-xs text-gray-400">
+              All customer orders
+            </p>
           </div>
 
+          {/* Processing Orders */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -213,9 +270,12 @@ export default function ManageOrders() {
               {getStatusCount("Processing")}
             </h3>
 
-            <p className="mt-2 text-xs text-gray-400">Orders being prepared</p>
+            <p className="mt-2 text-xs text-gray-400">
+              Orders being prepared
+            </p>
           </div>
 
+          {/* Delivered Orders */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -231,9 +291,12 @@ export default function ManageOrders() {
               {getStatusCount("Delivered")}
             </h3>
 
-            <p className="mt-2 text-xs text-gray-400">Successfully completed</p>
+            <p className="mt-2 text-xs text-gray-400">
+              Successfully completed
+            </p>
           </div>
 
+          {/* Order Value */}
           <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -255,8 +318,41 @@ export default function ManageOrders() {
           </div>
         </div>
 
+        {/* Payment Summary */}
+        <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+          <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Paid Orders
+            </p>
+
+            <h3 className="mt-3 text-3xl font-bold text-green-600">
+              {paidOrders}
+            </h3>
+
+            <p className="mt-2 text-xs text-gray-400">
+              Payments successfully received
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-[0_10px_30px_rgba(70,55,35,0.05)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80">
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Pending Payments
+            </p>
+
+            <h3 className="mt-3 text-3xl font-bold text-orange-500">
+              {pendingPayments}
+            </h3>
+
+            <p className="mt-2 text-xs text-gray-400">
+              Payments awaiting confirmation
+            </p>
+          </div>
+        </div>
+
         {/* Orders Table */}
         <section className="rounded-[1.75rem] border border-white/80 bg-white/85 p-6 shadow-[0_15px_45px_rgba(70,55,35,0.06)] backdrop-blur-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900/80">
+
           <div className="mb-7 flex flex-col justify-between gap-4 border-b border-[#eee9e1] pb-5 sm:flex-row sm:items-center dark:border-slate-800">
             <div>
               <h2 className="text-xl font-bold text-gray-800 dark:text-white">
@@ -264,7 +360,7 @@ export default function ManageOrders() {
               </h2>
 
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Review orders and update their delivery progress.
+                Review orders, update delivery progress, and manage payments.
               </p>
             </div>
 
@@ -299,7 +395,8 @@ export default function ManageOrders() {
             </div>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-[#eee9e1] dark:border-slate-700">
-              <table className="w-full min-w-[1050px] text-left">
+              <table className="w-full min-w-[1250px] text-left">
+
                 <thead className="bg-[#f7f4ef] dark:bg-slate-800/80">
                   <tr>
                     {[
@@ -353,16 +450,13 @@ export default function ManageOrders() {
                       {/* Order Date */}
                       <td className="whitespace-nowrap px-5 py-5 text-sm text-gray-600 dark:text-gray-300">
                         {order.createdAt
-                          ? new Date(order.createdAt).toLocaleDateString(
-                              "en-IN",
-                            )
+                          ? new Date(order.createdAt).toLocaleDateString("en-IN")
                           : "—"}
                       </td>
 
-                      {/* Total */}
+                      {/* Total Amount */}
                       <td className="whitespace-nowrap px-5 py-5 text-sm font-bold text-gray-800 dark:text-white">
-                        ₹
-                        {Number(order.totalAmount || 0).toLocaleString("en-IN")}
+                        ₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}
                       </td>
 
                       {/* Payment Method */}
@@ -376,7 +470,7 @@ export default function ManageOrders() {
                       <td className="px-5 py-5">
                         <div className="flex min-w-[150px] flex-col items-start gap-2">
                           <span
-                            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${getPaymentStatusClass(order.paymentStatus)}`}
+                            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${getPaymentStatusClass(order.paymentStatus || "Pending")}`}
                           >
                             {order.paymentStatus || "Pending"}
                           </span>
@@ -408,7 +502,7 @@ export default function ManageOrders() {
                         </div>
                       </td>
 
-                      {/* Status */}
+                      {/* Order Status */}
                       <td className="px-5 py-5">
                         <span
                           className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold ${getStatusClass(order.orderStatus)}`}
@@ -424,7 +518,10 @@ export default function ManageOrders() {
                             value={order.orderStatus}
                             disabled={updatingId === order._id}
                             onChange={(e) =>
-                              handleStatusChange(order._id, e.target.value)
+                              handleStatusChange(
+                                order._id,
+                                e.target.value
+                              )
                             }
                             className="min-w-[140px] rounded-xl border border-[#e5ded3] bg-white px-3 py-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200 dark:focus:ring-violet-900/30"
                           >
@@ -445,21 +542,26 @@ export default function ManageOrders() {
                     </tr>
                   ))}
                 </tbody>
+
               </table>
             </div>
           )}
 
           {!loading && !error && orders.length > 0 && (
             <div className="mt-5 flex flex-wrap justify-between gap-3 text-xs text-gray-400">
-              <p>Showing {orders.length} orders</p>
+              <p>
+                Showing {orders.length} orders
+              </p>
 
               <p>
-                {getStatusCount("Placed")} Placed · {getStatusCount("Shipped")}{" "}
-                Shipped · {getStatusCount("Cancelled")} Cancelled
+                {getStatusCount("Placed")} Placed ·{" "}
+                {getStatusCount("Shipped")} Shipped ·{" "}
+                {getStatusCount("Cancelled")} Cancelled
               </p>
             </div>
           )}
         </section>
+
       </div>
     </main>
   );
