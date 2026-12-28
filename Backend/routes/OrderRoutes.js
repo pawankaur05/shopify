@@ -6,6 +6,7 @@ import {
   getOrderById,
   cancelOrder,
   getAllOrders,
+  markCODPaymentAsPaid,
   updateOrderStatus,
 } from "../controllers/OrderController.js";
 
@@ -23,5 +24,11 @@ router.post("/cod", protect, createCODOrder);
 router.get("/my-orders", protect, getMyOrders);
 router.get("/:id", protect, getOrderById);
 router.patch("/:id/cancel", protect, cancelOrder);
+router.patch(
+  "/admin/:id/payment",
+  protect,
+  adminOnly,
+  markCODPaymentAsPaid
+);
 
 export default router;
